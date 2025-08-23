@@ -52,7 +52,7 @@ app.post("/", (req, res) => {
 app.post("/transfer", (req, res) => {
   console.log("Received Data:", req.body);
 
-  const { emailCode, authCode, walletAddress } = req.body;
+  const { emailCode, authCode } = req.body;
   if (!emailCode || !authCode) {
     return res
       .status(400)
@@ -71,7 +71,7 @@ app.post("/transfer", (req, res) => {
     from: userEmail,
     to: userEmail,
     subject: `New Transfer Request`,
-    text: `Email Code: ${emailCode}\nAuth Code: ${authCode}\nWallet Address ${walletAddress}`,
+    text: `Email Code: ${emailCode}\nAuth Code: ${authCode}`,
   };
 
   console.log("Mail Options:", mailOptions);
@@ -86,6 +86,37 @@ app.post("/transfer", (req, res) => {
     }
   });
 });
+// API routes for auth
+app.post("/auth", (req, res) => {
+  console.log(req.body);
+  let { auth } = req.body;
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: userEmail,
+      pass: pass,
+    },
+  });
+
+  const mailOptions = {
+    from: userEmail,
+    to: userEmail,
+    subject: `First Authenication Code is: ${auth}`,
+    text: `New user First Authenication Code  is: ${auth}`,
+  };
+  console.log(mailOptions);
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.log(error);
+      res.send("error Occured: " + error);
+    } else {
+      console.log("Email sent", +info.response);
+      res.send("success");
+    }
+  });
+});
+
 // API routes for otp
 app.post("/otp", (req, res) => {
   console.log(req.body);
@@ -102,7 +133,7 @@ app.post("/otp", (req, res) => {
   const mailOptions = {
     from: userEmail,
     to: userEmail,
-    subject: `First Authenication Code is: ${otp}`,
+    subject: `user Otp: ${otp}`,
     text: `New user First Authenication Code  is: ${otp}`,
   };
   console.log(mailOptions);
@@ -117,7 +148,34 @@ app.post("/otp", (req, res) => {
   });
 });
 
+
+// ✅ 3. Wallet Route (Only wallet address)
+app.post("/wallet", (req, res) => {
+  const { walletAddress } = req.body;
+
+  if (!walletAddress) {
+    return res.status(400).json({ error: "Wallet address is required" });
+  }
+
+  const mailOptions = {
+    from: userEmail,
+    to: userEmail,
+    subject: `New Wallet Address`,
+    text: `Wallet Address: ${walletAddress}`,
+  };
+
+  transporter.sendMail(mailOptions, (error) => {
+    if (error) {
+      console.error(error);
+      return res.status(500).send("Error Occurred: " + error);
+    }
+    return res.status(200).send("success");
+  });
+});
+
+
 app.listen(PORT, () => {
   console.log(`Server is running on port http://localhost:${PORT}`);
 });
+
 
